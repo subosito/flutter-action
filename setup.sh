@@ -51,7 +51,15 @@ download_archive() {
 
 	case "$archive_name" in
 	*.zip)
-		unzip -q -o "$archive_local" -d "$2"
+		if check_command unzip; then
+			unzip -q -o "$archive_local" -d "$2"
+		elif [ "$OS_NAME" = windows ]; then
+			# Git for Windows no longer ships unzip, but the tar.exe of Windows reads zip archives.
+			"$(cygpath --sysdir)/tar.exe" -xf "$archive_local" -C "$2"
+		else
+			echo "unzip not found. Install it to extract $archive_name"
+			exit 1
+		fi
 		;;
 	*)
 		tar xf "$archive_local" -C "$2"
